@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PANDAWA DELIVERY - Aplikasi Driver</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --sky-top: #4fc3f7;
+      --sky-mid: #1ca3ec;
+      --sky-deep: #0277bd;
+      --blue-list: #0288d1;
+      --blue-list-light: #e1f5fe;
+      --text-dark: #0f3d5e;
+      --text-muted: #546e7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --border-soft: rgba(2, 136, 209, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #56ccf2 0%, #1c9be3 55%, #006bb3 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= SCREEN LOGIN ================= */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 44px 20px 115px;
+    }
+
+    .login-screen.hidden,
+    .driver-screen.hidden {
+      display: none !important;
+    }
+
+    .brand-logo {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: #e3f2fd;
+      border: 4px solid #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 55, 100, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand-title {
+      color: #ffffff;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0, 50, 95, 0.25);
+    }
+
+    .brand-areas {
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .brand-pill {
+      margin-top: 10px;
+      margin-bottom: 22px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 22px 20px 24px;
+      box-shadow: 0 14px 32px rgba(0, 55, 100, 0.24);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0d47a1;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 42px 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.95rem;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: #0288d1;
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #0288d1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .btn-login {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #169be3 0%, #0277bd 100%);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 119, 189, 0.35);
+    }
+
+    .btn-login:active {
+      transform: scale(0.99);
+    }
+
+    .login-error {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #dc2626;
+      text-align: center;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .login-footer {
+      margin-top: 24px;
+      margin-bottom: 68px;
+      text-align: center;
+      color: #ffffff;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      text-shadow: 0 1px 4px rgba(0, 40, 80, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ================= SCREEN DRIVER ================= */
+    .driver-screen {
+      min-height: 100vh;
+      background: #e8f4fc;
+      padding-bottom: 165px;
+    }
+
+    .driver-header {
+      background: linear-gradient(135deg, #29b6f6 0%, #0288d1 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(2, 119, 189, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-mini-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .header-info h2 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .header-info p {
+      font-size: 0.73rem;
+      opacity: 0.92;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .driver-body {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(2, 119, 189, 0.08);
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2.5px solid #0288d1;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-meta h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .driver-id-pill {
+      display: inline-block;
+      margin: 3px 0;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #e1f5fe;
+      color: #0277bd;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .profile-meta p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .status-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      white-space: nowrap;
+    }
+
+    .status-pill.offline {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .status-pill.proses {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .notif-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .notif-header h4 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0277bd;
+    }
+
+    .notif-count {
+      background: #0288d1;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .notif-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Tombol Status + Peta Pelacak Rute Driver Realtime Google Map Style */
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .tracker-header h4 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .tracker-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: #0277bd;
+      background: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .status-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-status {
+      padding: 8px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f3d5e;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-status.active-online {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-status.active-offline {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-status.active-proses {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .route-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font-size: 0.73rem;
+    }
+
+    .route-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .route-gps-text {
+      font-weight: 700;
+      color: #0369a1;
+      line-height: 1.35;
+    }
+
+    .route-gps-text.ok {
+      color: #15803d;
+    }
+
+    .route-gps-text.warn {
+      color: #b45309;
+    }
+
+    .route-gps-text.err {
+      color: #b91c1c;
+    }
+
+    .gps-help-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.69rem;
+      line-height: 1.4;
+    }
+
+    .gps-help-banner.show {
+      display: block;
+    }
+
+    .route-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-route-mini {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #0288d1;
+      background: #ffffff;
+      color: #0288d1;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-route-mini.active {
+      background: #0288d1;
+      color: #ffffff;
+    }
+
+    .route-map-card {
+      background: #1f2937;
+      border-radius: 16px;
+      overflow: hidden;
+      color: #0f3d5e;
+      border: 1.5px solid #7dd3fc;
+    }
+
+    /* Viewport Peta Realtime Satelit & Jalan */
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: #2b3440;
+      overflow: hidden;
+    }
+
+    #realGoogleStyleMap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+      padding: 1px 4px !important;
+    }
+
+    /* Tombol Floating Gaya Google Maps di Kanan Peta */
+    .gmap-controls-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 800;
+    }
+
+    .gmap-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #0f3d5e;
+    }
+
+    .gmap-fab.layer-btn {
+      background: #d2e3fc;
+      color: #1a73e8;
+    }
+
+    .gmap-locate-bottom {
+      position: absolute;
+      bottom: 14px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 800;
+      color: #1a73e8;
+    }
+
+    .route-pill-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      z-index: 800;
+      backdrop-filter: blur(4px);
+    }
+
+    .route-pill-left.moving {
+      background: #15803d;
+      border-color: #86efac;
+    }
+
+    .route-pill-bottom-left {
+      position: absolute;
+      bottom: 14px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      z-index: 800;
+    }
+
+    /* Marker Motor Biru di Atas Peta */
+    .driver-motor-pin {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+      transition: transform 0.2s linear;
+    }
+
+    .route-telemetry {
+      padding: 11px 13px;
+      background: #ffffff;
+      border-top: 1.5px solid #bae6fd;
+    }
+
+    .route-telemetry h5 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0277bd;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .accuracy-chip {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.69rem;
+    }
+
+    .telemetry-box {
+      background: #f0f9ff;
+      color: #0f3d5e;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+
+    /* Tab Dompet & Riwayat */
+    .tab-section.hidden {
+      display: none;
+    }
+
+    .wallet-balance {
+      background: linear-gradient(135deg, #0288d1 0%, #01579b 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .wallet-balance span {
+      font-size: 0.76rem;
+      opacity: 0.9;
+    }
+
+    .wallet-balance h3 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    /* ================= BOTTOM MENU FULL KANAN KIRI & BLOK TUTUP MENYATU ================= */
+    .bottom-dock-cover {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 144px;
+      background: #ffffff;
+      z-index: 950;
+      pointer-events: none;
+      box-shadow: 0 -4px 16px rgba(2, 119, 189, 0.14);
+    }
+
+    .bottom-nav-wrapper {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 62px;
+      width: 100%;
+      z-index: 960;
+      padding: 0;
+      margin: 0;
+    }
+
+    .bottom-nav {
+      width: 100%;
+      max-width: 100%;
+      background: #ffffff;
+      border-top: 4px solid #0288d1;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      border-radius: 0;
+      padding: 8px 12px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      position: relative;
+    }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      background: #f0f9ff;
+      color: #0277bd;
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(2, 136, 209, 0.32);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <main id="loginScreen" class="login-screen">
+    <div class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#e1f5fe" stroke="#0d47a1" stroke-width="3"/>
+        <circle cx="60" cy="60" r="44" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5"/>
+        <path d="M40 72 C42 46, 75 40, 82 65 C75 78, 52 80, 40 72 Z" fill="#0d47a1"/>
+        <circle cx="64" cy="55" r="4" fill="#ffffff"/>
+        <text x="60" y="21" text-anchor="middle" font-size="10" font-weight="800" fill="#0d47a1">PANDAWA</text>
+        <text x="60" y="106" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0d47a1">DELIVERY</text>
+      </svg>
+    </div>
+
+    <h1 class="brand-title">PANDAWA DELIVERY</h1>
+    <p class="brand-areas">&bull;Tukdana &bull;Karangampel &bull;Jatibarang &bull;Indramayu</p>
+    <div class="brand-pill">APLIKASI DRIVER</div>
+
+    <section class="login-card">
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">User</label>
+          <div class="input-wrap">
+            <input type="text" id="loginUser" placeholder="Masukkan User" autocomplete="username" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPass" placeholder="Masukkan Password" autocomplete="current-password" required />
+            <button type="button" class="toggle-pass" id="btnTogglePass" aria-label="Tampilkan Password">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login">LOGIN</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </section>
+
+    <footer class="login-footer">
+      <div><strong>Copyright @ 2026 Pandawa Delivery</strong></div>
+      <div>Versi 1.2</div>
+    </footer>
+  </main>
+
+  <!-- ==================== HALAMAN MENU DRIVER ==================== -->
+  <section id="driverScreen" class="driver-screen hidden">
+    <header class="driver-header">
+      <div class="header-left">
+        <div class="header-mini-logo">
+          <svg viewBox="0 0 120 120" width="100%" height="100%">
+            <circle cx="60" cy="60" r="56" fill="#e1f5fe"/>
+            <path d="M40 72 C42 46, 75 40, 82 65 C75 78, 52 80, 40 72 Z" fill="#0d47a1"/>
+          </svg>
+        </div>
+        <div class="header-info">
+          <h2>PANDAWA DELIVERY</h2>
+          <p>Aplikasi Driver &bull; Jatibarang Indramayu</p>
+        </div>
+      </div>
+      <button type="button" class="btn-logout" id="btnLogout">LOGOUT</button>
+    </header>
+
+    <div class="driver-body">
+      <!-- TAB HOME -->
+      <div id="tabHome" class="tab-section">
+        <div class="panel-card" style="margin-bottom: 12px;">
+          <div class="profile-row">
+            <div class="profile-left">
+              <div class="profile-avatar">
+                <svg viewBox="0 0 120 120" width="100%" height="100%">
+                  <circle cx="60" cy="60" r="58" fill="#e1f5fe"/>
+                  <path d="M40 72 C42 46, 75 40, 82 65 C75 78, 52 80, 40 72 Z" fill="#0d47a1"/>
+                </svg>
+              </div>
+              <div class="profile-meta">
+                <h3 id="driverNameDisplay">Muksori</h3>
+                <span class="driver-id-pill" id="driverIdDisplay">123456</span>
+                <p>E 1818 PQA</p>
+                <p>No. HP: 08771766643</p>
+              </div>
+            </div>
+            <div class="status-pill" id="driverStatusBadge">
+              <span class="dot"></span> <span id="driverStatusText">ONLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom: 12px;">
+          <div class="notif-header">
+            <h4>Kiriman Notif &amp; Order dari Admin</h4>
+            <span class="notif-count">0</span>
+          </div>
+          <p class="notif-desc">
+            Belum ada pesan notifikasi atau order aktif dari admin. Status siap menerima order baru.
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <div class="tracker-header">
+            <h4>Pelacak Rute Driver</h4>
+            <span class="tracker-tag" id="trackerLiveTag">GPS Perangkat HP</span>
+          </div>
+
+          <!-- Tombol Status tetap berfungsi penuh -->
+          <div class="status-btns">
+            <button type="button" class="btn-status active-online" data-status="ONLINE">
+              <span class="dot"></span> Online
+            </button>
+            <button type="button" class="btn-status" data-status="OFFLINE">
+              <span class="dot"></span> Offline
+            </button>
+            <button type="button" class="btn-status" data-status="PROSES">
+              <span class="dot"></span> Proses
+            </button>
+          </div>
+
+          <div class="route-toolbar">
+            <div class="route-toolbar-top">
+              <span class="route-gps-text" id="routeGpsBadge">GPS HP: Mengunci lokasi perangkat...</span>
+              <div class="route-actions">
+                <button type="button" class="btn-route-mini active" id="btnRouteGps">Kunci GPS HP</button>
+                <button type="button" class="btn-route-mini" id="btnResetRoute">Reset Rute</button>
+              </div>
+            </div>
+            <div class="gps-help-banner" id="gpsHelpBanner">
+              Izin Lokasi HP belum aktif atau file dibuka lewat <code>file://</code>. Aktifkan <strong>Lokasi / GPS HP</strong> pada pengaturan browser HP (atau buka via <code>https://</code> / <code>localhost</code>), lalu tekan <strong>Kunci GPS HP</strong>.
+            </div>
+          </div>
+
+          <div class="route-map-card">
+            <div class="map-viewport" id="mapViewport">
+              <!-- Peta Realtime Asli seperti Google Map (Satelit + Nama Jalan & Landmark) -->
+              <div id="realGoogleStyleMap"></div>
+
+              <!-- Badge Status Motor -->
+              <div class="route-pill-left" id="routeMotionBadge">Motor: Menunggu GPS HP</div>
+              <div class="route-pill-bottom-left" id="routeHeadingBadge">Arah: 0&deg; (Utara)</div>
+
+              <!-- Tombol Kontrol ala Google Maps di kanan atas & kanan bawah -->
+              <div class="gmap-controls-right">
+                <button type="button" class="gmap-fab layer-btn" id="btnToggleMapLayer" title="Ganti Tampilan Satelit / Peta Jalan">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                    <polyline points="2 12 12 17 22 12"/>
+                    <polyline points="2 17 12 22 22 17"/>
+                  </svg>
+                </button>
+                <button type="button" class="gmap-fab" id="btnCompassReset" title="Arah Utara">
+                  <svg width="22" height="22" viewBox="0 0 24 24">
+                    <polygon points="12,3 16,12 12,10 8,12" fill="#ea4335"/>
+                    <polygon points="12,21 16,12 12,14 8,12" fill="#94a3b8"/>
+                  </svg>
+                </button>
+              </div>
+
+              <button type="button" class="gmap-locate-bottom" id="btnCenterGps" title="Pusatkan ke Lokasi HP Driver">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="7"/>
+                  <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                  <line x1="12" y1="2" x2="12" y2="5"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="2" y1="12" x2="5" y2="12"/>
+                  <line x1="19" y1="12" x2="22" y2="12"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="route-telemetry">
+              <h5>
+                <span>Info GPS &amp; Pergerakan Motor</span>
+                <span class="accuracy-chip" id="gpsAccuracyChip">Akurasi: --</span>
+              </h5>
+              <div class="telemetry-grid">
+                <div class="telemetry-box" id="routeCoordBox">Koordinat: Mencari sinyal GPS HP...</div>
+                <div class="telemetry-box" id="routeDistBox">Jarak Tempuh: 0.00 km &bull; 0 km/j</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB DOMPET -->
+      <div id="tabDompet" class="tab-section hidden">
+        <div class="wallet-balance">
+          <span>Saldo Dompet Driver</span>
+          <h3>Rp 150.000</h3>
+        </div>
+        <div class="panel-card">
+          <h4 style="font-size: 0.88rem; margin-bottom: 8px; color: #0277bd;">Mutasi Saldo Terakhir</h4>
+          <div class="history-item">
+            <div>
+              <strong>Top Up Saldo Admin</strong>
+              <div style="font-size: 0.72rem; color: #64748b;">Hari ini, 09:15 WIB</div>
+            </div>
+            <span style="color: #16a34a; font-weight: 800;">+ Rp 100.000</span>
+          </div>
+          <div class="history-item">
+            <div>
+              <strong>Potongan Fee Order #ORD-004</strong>
+              <div style="font-size: 0.72rem; color: #64748b;">Kemarin, 16:40 WIB</div>
+            </div>
+            <span style="color: #dc2626; font-weight: 800;">- Rp 3.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB RIWAYAT -->
+      <div id="tabRiwayat" class="tab-section hidden">
+        <div class="panel-card">
+          <h4 style="font-size: 0.88rem; margin-bottom: 8px; color: #0277bd;">Riwayat Pengantaran</h4>
+          <div class="history-item">
+            <div>
+              <strong>GerceP OJEK &bull; Jatibarang</strong>
+              <div style="font-size: 0.72rem; color: #64748b;">Selesai &bull; 10 Des 2026</div>
+            </div>
+            <span style="color: #0288d1; font-weight: 800;">Rp 15.000</span>
+          </div>
+          <div class="history-item">
+            <div>
+              <strong>GerceP FOOD &bull; Indramayu Kota</strong>
+              <div style="font-size: 0.72rem; color: #64748b;">Selesai &bull; 09 Des 2026</div>
+            </div>
+            <span style="color: #0288d1; font-weight: 800;">Rp 18.000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU FULL KANAN KIRI & BLOK TUTUP MENYATU DI BAWAH -->
+    <div class="bottom-dock-cover" aria-hidden="true"></div>
+    <div class="bottom-nav-wrapper">
+      <nav class="bottom-nav" aria-label="Menu Driver">
+        <button type="button" class="nav-btn active" data-tab="tabHome">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20h14V9.5"/>
+          </svg>
+          <span>HOME</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="tabDompet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+          <span>DOMPET</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="tabRiwayat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15 14"/>
+          </svg>
+          <span>RIWAYAT</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const loginScreen = document.getElementById("loginScreen");
+    const driverScreen = document.getElementById("driverScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginUser = document.getElementById("loginUser");
+    const loginPass = document.getElementById("loginPass");
+    const loginError = document.getElementById("loginError");
+    const btnTogglePass = document.getElementById("btnTogglePass");
+    const btnLogout = document.getElementById("btnLogout");
+
+    const routeMotionBadgeEl = document.getElementById("routeMotionBadge");
+    const routeHeadingBadgeEl = document.getElementById("routeHeadingBadge");
+    const routeCoordBoxEl = document.getElementById("routeCoordBox");
+    const routeDistBoxEl = document.getElementById("routeDistBox");
+    const routeGpsBadgeEl = document.getElementById("routeGpsBadge");
+    const gpsHelpBannerEl = document.getElementById("gpsHelpBanner");
+    const gpsAccuracyChipEl = document.getElementById("gpsAccuracyChip");
+    const btnRouteGpsEl = document.getElementById("btnRouteGps");
+    const btnResetRouteEl = document.getElementById("btnResetRoute");
+    const btnToggleMapLayerEl = document.getElementById("btnToggleMapLayer");
+    const btnCenterGpsEl = document.getElementById("btnCenterGps");
+    const btnCompassResetEl = document.getElementById("btnCompassReset");
+
+    const FALLBACK_LAT = -6.47280;
+    const FALLBACK_LNG = 108.30540;
+
+    let currentStatus = "ONLINE";
+    let watchId = null;
+    let hasDeviceFix = false;
+
+    let currentLat = FALLBACK_LAT;
+    let currentLng = FALLBACK_LNG;
+    let currentAccuracy = null;
+    let currentHeading = 0;
+    let currentSpeedKmh = 0;
+    let totalDistanceKm = 0;
+    let isMotorMoving = false;
+    let isHybridSatellite = true;
+    let autoFollowMap = true;
+
+    let leafletMap = null;
+    let hybridTileLayer = null;
+    let streetTileLayer = null;
+    let driverMarker = null;
+    let accuracyCircle = null;
+    let routePolyline = null;
+    let routeCoords = [];
+
+    function getCardinal(deg) {
+      const dirs = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"];
+      const norm = ((deg % 360) + 360) % 360;
+      return dirs[Math.round(norm / 45) % 8];
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (v) => (v * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function computeBearing(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const toDeg = (v) => (v * 180) / Math.PI;
+      const dLon = toRad(lon2 - lon1);
+      const y = Math.sin(dLon) * Math.cos(toRad(lat2));
+      const x =
+        Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+        Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+      return ((toDeg(Math.atan2(y, x)) % 360) + 360) % 360;
+    }
+
+    function buildMotorIcon(headingDeg) {
+      return L.divIcon({
+        className: "",
+        iconSize: [46, 46],
+        iconAnchor: [23, 23],
+        html: `
+          <div class="driver-motor-pin" style="transform: rotate(${headingDeg}deg);">
+            <svg viewBox="0 0 64 64" width="46" height="46">
+              <circle cx="32" cy="32" r="28" fill="rgba(26, 115, 232, 0.25)" stroke="#1a73e8" stroke-width="2"/>
+              <polygon points="32,3 26,13 38,13" fill="#22c55e"/>
+              <rect x="27" y="14" width="10" height="35" rx="5" fill="#1a73e8" stroke="#ffffff" stroke-width="2.2"/>
+              <rect x="20" y="20" width="24" height="5" rx="2.5" fill="#0f172a"/>
+              <rect x="28" y="28" width="8" height="11" rx="3" fill="#60a5fa"/>
+            </svg>
+          </div>
+        `
+      });
+    }
+
+    function initRealtimeGoogleStyleMap() {
+      if (leafletMap) {
+        setTimeout(() => leafletMap.invalidateSize(), 120);
+        return;
+      }
+
+      leafletMap = L.map("realGoogleStyleMap", {
+        center: [currentLat, currentLng],
+        zoom: 16,
+        zoomControl: false
+      });
+
+      hybridTileLayer = L.tileLayer(
+        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
+        {
+          maxZoom: 20,
+          attribution: "Google Maps"
+        }
+      );
+
+      streetTileLayer = L.tileLayer(
+        "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+        {
+          maxZoom: 20,
+          attribution: "Google Maps"
+        }
+      );
+
+      hybridTileLayer.addTo(leafletMap);
+
+      // Jika user menggeser peta manual, matikan sementara auto-center sampai user menekan tombol fokus GPS
+      leafletMap.on("dragstart", () => {
+        autoFollowMap = false;
+      });
+
+      accuracyCircle = L.circle([currentLat, currentLng], {
+        radius: 15,
+        color: "#4285F4",
+        weight: 1.5,
+        fillColor: "#4285F4",
+        fillOpacity: 0.16
+      }).addTo(leafletMap);
+
+      routePolyline = L.polyline([], {
+        color: "#4285F4",
+        weight: 5,
+        opacity: 0.92
+      }).addTo(leafletMap);
+
+      driverMarker = L.marker([currentLat, currentLng], {
+        icon: buildMotorIcon(0)
+      }).addTo(leafletMap);
+    }
+
+    function updateTelemetryAndMarker(recenter = false, zoomLevel = null) {
+      const headingDeg = Math.round(((currentHeading % 360) + 360) % 360);
+
+      if (driverMarker && leafletMap) {
+        driverMarker.setLatLng([currentLat, currentLng]);
+        driverMarker.setIcon(buildMotorIcon(headingDeg));
+
+        if (accuracyCircle) {
+          accuracyCircle.setLatLng([currentLat, currentLng]);
+          accuracyCircle.setRadius(currentAccuracy != null ? Math.min(currentAccuracy, 150) : 15);
+        }
+
+        if (recenter && autoFollowMap) {
+          if (zoomLevel != null) {
+            leafletMap.setView([currentLat, currentLng], zoomLevel, { animate: true });
+          } else {
+            leafletMap.panTo([currentLat, currentLng], { animate: true });
+          }
+        }
+      }
+
+      if (currentStatus === "OFFLINE") {
+        routeMotionBadgeEl.textContent = "Motor: Diam (Offline)";
+        routeMotionBadgeEl.classList.remove("moving");
+      } else if (!hasDeviceFix) {
+        routeMotionBadgeEl.textContent = "Motor: Menunggu Sinyal GPS HP";
+        routeMotionBadgeEl.classList.remove("moving");
+      } else if (isMotorMoving) {
+        routeMotionBadgeEl.textContent = `Motor: Berjalan (${currentSpeedKmh.toFixed(0)} km/j)`;
+        routeMotionBadgeEl.classList.add("moving");
+      } else {
+        routeMotionBadgeEl.textContent = "Motor: Diam di Tempat";
+        routeMotionBadgeEl.classList.remove("moving");
+      }
+
+      routeHeadingBadgeEl.textContent = `Arah: ${headingDeg}° (${getCardinal(headingDeg)})`;
+
+      if (hasDeviceFix) {
+        routeCoordBoxEl.textContent = `Lat: ${currentLat.toFixed(6)}, Lng: ${currentLng.toFixed(6)}`;
+        gpsAccuracyChipEl.textContent = currentAccuracy != null
+          ? `Akurasi GPS: ±${Math.round(currentAccuracy)} m`
+          : "Akurasi GPS: Aktif";
+      } else {
+        routeCoordBoxEl.textContent = "Koordinat: Menunggu lokasi HP...";
+        gpsAccuracyChipEl.textContent = "Akurasi: Menunggu GPS";
+      }
+
+      const shownSpeed = currentStatus === "OFFLINE" || !isMotorMoving ? 0 : currentSpeedKmh;
+      routeDistBoxEl.textContent = `Jarak Tempuh: ${totalDistanceKm.toFixed(2)} km • ${shownSpeed.toFixed(0)} km/j`;
+    }
+
+    function resetRouteTrail() {
+      totalDistanceKm = 0;
+      isMotorMoving = false;
+      currentSpeedKmh = 0;
+      autoFollowMap = true;
+      routeCoords = hasDeviceFix ? [[currentLat, currentLng]] : [];
+      if (routePolyline) {
+        routePolyline.setLatLngs(routeCoords);
+      }
+      updateTelemetryAndMarker(true, 18);
+    }
+
+    function stopTracking() {
+      if (watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+    }
+
+    function handlePositionUpdate(pos, isInitialFix) {
+      const { latitude, longitude, accuracy, heading, speed } = pos.coords;
+      const firstFix = !hasDeviceFix;
+      hasDeviceFix = true;
+      currentAccuracy = accuracy;
+
+      gpsHelpBannerEl.classList.remove("show");
+      routeGpsBadgeEl.classList.remove("warn", "err");
+      routeGpsBadgeEl.classList.add("ok");
+
+      if (firstFix || isInitialFix) {
+        currentLat = latitude;
+        currentLng = longitude;
+        if (heading != null && !Number.isNaN(heading)) {
+          currentHeading = heading;
+        }
+        routeCoords = [[currentLat, currentLng]];
+        if (routePolyline) {
+          routePolyline.setLatLngs(routeCoords);
+        }
+        autoFollowMap = true;
+        routeGpsBadgeEl.textContent = `GPS HP Terkunci (±${Math.round(accuracy || 0)} m) • Diam di Tempat`;
+        updateTelemetryAndMarker(true, 18);
+        return;
+      }
+
+      if (currentStatus === "OFFLINE") {
+        isMotorMoving = false;
+        currentSpeedKmh = 0;
+        currentLat = latitude;
+        currentLng = longitude;
+        routeGpsBadgeEl.textContent = "GPS HP: Terkunci (Status Offline)";
+        updateTelemetryAndMarker(false);
+        return;
+      }
+
+      const movedKm = haversineKm(currentLat, currentLng, latitude, longitude);
+      const movedMeters = movedKm * 1000;
+      const speedFromSensorKmh = speed != null && !Number.isNaN(speed) ? speed * 3.6 : 0;
+
+      // Filter noise GPS HP saat diam:
+      // Jika perpindahan < 3 meter dan sensor speed GPS HP <= 2.2 km/j, anggap HP driver diam di tempat
+      const dynamicThresholdMeters = Math.max(3, Math.min(12, (accuracy || 10) * 0.35));
+      const gpsActuallyMoved = movedMeters >= dynamicThresholdMeters || speedFromSensorKmh > 2.2;
+
+      if (gpsActuallyMoved) {
+        isMotorMoving = true;
+        if (movedMeters >= 1.5) {
+          totalDistanceKm += movedKm;
+          currentHeading = heading != null && !Number.isNaN(heading)
+            ? heading
+            : computeBearing(currentLat, currentLng, latitude, longitude);
+        } else if (heading != null && !Number.isNaN(heading)) {
+          currentHeading = heading;
+        }
+
+        currentSpeedKmh = speedFromSensorKmh > 2.2
+          ? speedFromSensorKmh
+          : Math.max(6, (movedKm / 0.002) * 10);
+
+        currentLat = latitude;
+        currentLng = longitude;
+
+        routeCoords.push([currentLat, currentLng]);
+        if (routePolyline) {
+          routePolyline.setLatLngs(routeCoords);
+        }
+        routeGpsBadgeEl.textContent = `GPS HP: Berjalan Mengikuti (±${Math.round(accuracy || 0)} m)`;
+        updateTelemetryAndMarker(true);
+      } else {
+        // GPS HP diam -> icon motor tetap diam di tempat (tidak loncat-loncat karena jitter GPS)
+        isMotorMoving = false;
+        currentSpeedKmh = 0;
+        routeGpsBadgeEl.textContent = `GPS HP: Diam di Tempat (±${Math.round(accuracy || 0)} m)`;
+        updateTelemetryAndMarker(false);
+      }
+    }
+
+    function handlePositionError(err) {
+      isMotorMoving = false;
+      currentSpeedKmh = 0;
+      routeGpsBadgeEl.classList.remove("ok");
+      routeGpsBadgeEl.classList.add("err");
+      gpsHelpBannerEl.classList.add("show");
+
+      let reason = "Aktifkan layanan lokasi / GPS pada HP";
+      if (err && err.code === 1) {
+        reason = "Izin Lokasi HP ditolak browser";
+      } else if (err && err.code === 2) {
+        reason = "Sinyal GPS HP tidak tersedia";
+      } else if (err && err.code === 3) {
+        reason = "Waktu pencarian GPS HP habis, coba lagi";
+      }
+      routeGpsBadgeEl.textContent = `GPS HP: ${reason}`;
+      updateTelemetryAndMarker(false);
+    }
+
+    function startGpsMode() {
+      stopTracking();
+      initRealtimeGoogleStyleMap();
+      btnRouteGpsEl.classList.add("active");
+      autoFollowMap = true;
+
+      if (!("geolocation" in navigator)) {
+        handlePositionError({ code: 2 });
+        return;
+      }
+
+      routeGpsBadgeEl.classList.remove("ok", "err");
+      routeGpsBadgeEl.classList.add("warn");
+      routeGpsBadgeEl.textContent = "GPS HP: Mengambil posisi akurat perangkat HP...";
+
+      // 1. Paksa ambil posisi cepat & akurat perangkat HP saat ini (getCurrentPosition)
+      navigator.geolocation.getCurrentPosition(
+        (pos) => handlePositionUpdate(pos, true),
+        (err) => handlePositionError(err),
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 15000
+        }
+      );
+
+      // 2. Pantau pergerakan GPS HP secara realtime terus-menerus (watchPosition)
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => handlePositionUpdate(pos, false),
+        (err) => handlePositionError(err),
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 15000
+        }
+      );
+    }
+
+    // Orientasi kompas HP (jika tersedia pada perangkat HP) untuk arah hadap motor saat diam/jalan
+    window.addEventListener("deviceorientationabsolute", (e) => {
+      if (e.alpha != null && !isMotorMoving && hasDeviceFix) {
+        currentHeading = (360 - e.alpha) % 360;
+        updateTelemetryAndMarker(false);
+      }
+    });
+
+    btnToggleMapLayerEl.addEventListener("click", () => {
+      if (!leafletMap) return;
+      if (isHybridSatellite) {
+        leafletMap.removeLayer(hybridTileLayer);
+        streetTileLayer.addTo(leafletMap);
+        isHybridSatellite = false;
+      } else {
+        leafletMap.removeLayer(streetTileLayer);
+        hybridTileLayer.addTo(leafletMap);
+        isHybridSatellite = true;
+      }
+    });
+
+    btnCenterGpsEl.addEventListener("click", () => {
+      autoFollowMap = true;
+      if (!hasDeviceFix) {
+        startGpsMode();
+        return;
+      }
+      if (leafletMap) {
+        leafletMap.setView([currentLat, currentLng], 18, { animate: true });
+      }
+    });
+
+    btnCompassResetEl.addEventListener("click", () => {
+      currentHeading = 0;
+      updateTelemetryAndMarker(true);
+    });
+
+    btnTogglePass.addEventListener("click", () => {
+      loginPass.type = loginPass.type === "password" ? "text" : "password";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const userVal = loginUser.value.trim();
+      const passVal = loginPass.value.trim();
+
+      if (!userVal || !passVal) {
+        loginError.textContent = "User dan Password wajib diisi.";
+        return;
+      }
+
+      loginError.textContent = "";
+      if (userVal.toLowerCase() !== "muksori" && userVal !== "123456") {
+        document.getElementById("driverNameDisplay").textContent = userVal;
+      }
+      loginScreen.classList.add("hidden");
+      driverScreen.classList.remove("hidden");
+      startGpsMode();
+    });
+
+    btnLogout.addEventListener("click", () => {
+      stopTracking();
+      driverScreen.classList.add("hidden");
+      loginScreen.classList.remove("hidden");
+      loginPass.value = "";
+    });
+
+    // Tombol Status (Online / Offline / Proses)
+    const statusButtons = document.querySelectorAll(".btn-status");
+    const driverStatusBadge = document.getElementById("driverStatusBadge");
+    const driverStatusText = document.getElementById("driverStatusText");
+
+    statusButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentStatus = btn.getAttribute("data-status");
+        statusButtons.forEach((b) => {
+          b.classList.remove("active-online", "active-offline", "active-proses");
+        });
+
+        if (currentStatus === "ONLINE") btn.classList.add("active-online");
+        if (currentStatus === "OFFLINE") btn.classList.add("active-offline");
+        if (currentStatus === "PROSES") btn.classList.add("active-proses");
+
+        driverStatusBadge.classList.remove("offline", "proses");
+        if (currentStatus === "OFFLINE") driverStatusBadge.classList.add("offline");
+        if (currentStatus === "PROSES") driverStatusBadge.classList.add("proses");
+        driverStatusText.textContent = currentStatus;
+
+        if (currentStatus === "OFFLINE") {
+          isMotorMoving = false;
+          currentSpeedKmh = 0;
+        }
+        updateTelemetryAndMarker(false);
+      });
+    });
+
+    btnRouteGpsEl.addEventListener("click", startGpsMode);
+    btnResetRouteEl.addEventListener("click", resetRouteTrail);
+
+    // Navigasi Tab Bawah
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const tabSections = document.querySelectorAll(".tab-section");
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetTab = btn.getAttribute("data-tab");
+        navButtons.forEach((b) => b.classList.remove("active"));
+        tabSections.forEach((sec) => sec.classList.add("hidden"));
+
+        btn.classList.add("active");
+        document.getElementById(targetTab).classList.remove("hidden");
+        if (targetTab === "tabHome" && leafletMap) {
+          setTimeout(() => leafletMap.invalidateSize(), 100);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
