@@ -1,10 +1,10 @@
 {
   "app": "Pandawa Delivery Jatibarang Indramayu - Aplikasi Driver",
   "schema": "pandawa_json_db_v1",
-  "updatedAt": 1796907273172,
+  "updatedAt": 1797073485759,
   "lastEvent": {
-    "type": "backup_db",
-    "ts": 1796907273172
+    "type": "download_json_db",
+    "ts": 1797073485759
   },
   "idMigrations": [
     {
@@ -16,6 +16,11 @@
       "oldId": "PDW-002",
       "newId": "002",
       "at": 1796831585150
+    },
+    {
+      "oldId": "112345",
+      "newId": "123456",
+      "at": 1796907413687
     }
   ],
   "appMeta": {
@@ -92,12 +97,12 @@
       "wilayah": "Jatibarang"
     },
     {
-      "id": "112345",
+      "id": "123456",
       "nama": "Muksori",
       "hp": "08771766643",
       "pin": "123456",
-      "plat": "E 1818 PQA",
       "role": "driver",
+      "plat": "E 1818 PQA",
       "foto": "",
       "status": "online",
       "wilayah": "Haurgeulis"
