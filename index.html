@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0284c7" />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="" />
   <title>Pandawa Delivery - Aplikasi Driver</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <style>
     :root {
       --blue-primary: #0ea5e9;
@@ -381,6 +383,54 @@
       background: #f0f9ff;
       margin-bottom: 8px;
     }
+
+
+    /* PETA GPS DRIVER & PEMANTAUAN ADMIN */
+    .live-map-wrap{position:relative;width:100%;height:270px;border:1px solid #bae6fd;border-radius:14px;overflow:hidden;background:#e2e8f0;margin-top:10px;z-index:1}
+    .live-map{width:100%;height:100%;min-height:240px}
+    .map-caption{font-size:11px;color:#0369a1;margin-top:7px;line-height:1.5}
+    .motor-marker{background:#fff;border:2px solid #0284c7;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 8px #0c4a6e55;transform:translateZ(0)}
+    .motor-marker.offline{border-color:#dc2626;filter:grayscale(.8)}
+
+    .driver-live-map-card{margin-top:14px;padding:14px;border:1px solid #bae6fd;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(2,132,199,.08)}
+    .live-map-status{display:inline-flex;align-items:center;gap:6px;color:#16a34a;font-size:10px;font-weight:900;letter-spacing:.5px}
+    .driver-map-meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 10px}
+    .driver-map-meta-row label{font-size:12px;font-weight:800;color:#475569}
+    .driver-map-meta-row select{max-width:170px;padding:7px 10px;font-size:12px}
+    .btn-sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;border:1px solid #bae6fd;background:#eff6ff;color:#075985;border-radius:8px;padding:0;font-size:0;cursor:pointer}.btn-sidebar-toggle svg{width:20px;height:20px;display:block}.lte-nav-left>span:first-child{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px}.lte-nav-left svg{width:18px;height:18px;display:block}.tariff-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}.tariff-add-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;background:#0284c7;color:#fff;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer}.tariff-actions{display:flex;gap:7px}.tariff-icon-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0369a1;cursor:pointer}.tariff-icon-btn.delete{color:#dc2626}.tariff-icon-btn svg{width:17px;height:17px}.tariff-editor{border:1px solid #bae6fd;border-radius:12px;padding:14px;background:#f0f9ff;margin:0 0 16px}.tariff-editor[hidden]{display:none!important}.tariff-service-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.tariff-service-head h4{margin:0}
+    body.pc-adminlte-mode.adminlte-sidebar-hidden .adminlte-sidebar{display:none!important}
+    body.pc-adminlte-mode.adminlte-sidebar-hidden .admin-lte-workspace{flex-direction:row}
+    .tariff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+
+    .admin-order-workspace,.admin-user-workspace{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:18px}
+    .admin-order-workspace>.card-box,.admin-user-workspace>.card-box{min-width:0;padding:18px;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 5px 18px rgba(15,23,42,.045);background:#fff}
+    .admin-order-workspace h3,.admin-user-workspace h3{font-size:15px;line-height:1.35;margin:0 0 15px;color:#0f3554}
+    .admin-order-workspace .form-group{margin-bottom:13px}
+    .admin-order-status-card{min-height:180px}
+    .admin-user-workspace #adm-admin-users-list{display:grid;gap:9px;max-height:680px;overflow:auto;padding-right:2px}
+    .tariff-toolbar{padding-bottom:14px;border-bottom:1px solid #eaf0f6}
+    .tariff-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .tariff-service-card{border:1px solid #e2e8f0;border-radius:14px;padding:16px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);box-shadow:0 4px 14px rgba(15,23,42,.035);min-width:0}
+    .tariff-service-head{align-items:flex-start;padding-bottom:10px;border-bottom:1px solid #eef2f7}
+    .tariff-service-head h4{font-size:14px;letter-spacing:.1px}
+    .tariff-fields>div{padding:9px 10px;background:#f8fafc;border:1px solid #edf2f7;border-radius:9px;min-width:0}.tariff-price-only{grid-template-columns:1fr!important}
+    .tariff-note{padding:10px 12px;border-radius:9px;background:#f8fafc}
+    .db-action-grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:620px}
+    .db-upload-action{padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+    .db-upload-label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:8px}
+    @media(min-width:960px){body.pc-adminlte-mode .admin-order-workspace,body.pc-adminlte-mode .admin-user-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.pc-adminlte-mode .db-action-grid{grid-template-columns:1fr 1fr;max-width:none;align-items:stretch}}
+    @media(max-width:700px){.tariff-grid{grid-template-columns:1fr}.admin-order-workspace,.admin-user-workspace{grid-template-columns:1fr}}
+    .tariff-service-card{border:1px solid #dbeafe;border-radius:12px;padding:16px;background:#fff}
+    .tariff-service-card h4{margin:0 0 12px;color:#075985;font-size:15px}
+    .tariff-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .tariff-note{font-size:11px;color:#64748b;line-height:1.5;margin:10px 0 0}
+    @media(max-width:700px){.tariff-grid{grid-template-columns:1fr}.driver-map-meta-row{align-items:flex-start;flex-direction:column}.driver-map-meta-row select{max-width:none;width:100%}}
+
+    .admin-map-panel{margin-bottom:14px}
+    .admin-map-panel .live-map-wrap{height:430px}
+    .admin-map-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:#64748b}
+    .gps-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:5px;box-shadow:0 0 0 4px #dcfce7}
+    @media(max-width:600px){.live-map-wrap{height:250px}.admin-map-panel .live-map-wrap{height:320px}}
 
     /* ================= LOGIN SCREEN (PAS LAYAR HP) ================= */
     #login-screen {
@@ -1031,35 +1081,38 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
+      gap: 7px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      font-size: 15px;
+      line-height: 1.15;
+      font-weight: 950;
+      letter-spacing: 0.55px;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .status-pill.online {
-      background: var(--green-bg);
-      color: var(--green-ok);
+      background: #dcfce7;
+      color: #15803d;
       border: 1px solid #86efac;
     }
 
     .status-pill.offline {
-      background: var(--red-bg);
-      color: var(--red-err);
+      background: #fee2e2;
+      color: #dc2626;
       border: 1px solid #fca5a5;
     }
 
     .status-pill.proses {
-      background: var(--amber-bg);
-      color: var(--amber-ok);
+      background: #fef3c7;
+      color: #b45309;
       border: 1px solid #fcd34d;
     }
 
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: currentColor;
     }
@@ -1567,7 +1620,7 @@
     .admin-bottom-tabs {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 3px;
       padding: 7px 5px 9px;
       background: #f0f9ff;
@@ -2073,6 +2126,46 @@
     }
 
     .hidden { display: none !important; }
+  
+    /* PENYEMPURNAAN VISUAL: STATUS, LOGIN, MAP, DAN TARIF */
+    .login-card .form-group label{font-size:15px;font-weight:950;letter-spacing:.2px;color:#075985}
+    #login-id,#login-pin{font-size:19px;font-weight:850;letter-spacing:.25px;min-height:48px;color:#082f49}
+    #login-id::placeholder,#login-pin::placeholder{font-weight:650;color:#7c9bad;font-size:15px}
+    .status-pill{font-size:15px!important;font-weight:950!important;padding:8px 15px!important;min-height:34px}
+    .status-pill .status-dot{width:9px;height:9px;flex:0 0 9px}
+    .driver-live-map-card .live-map-wrap,.admin-map-panel .live-map-wrap{background:#e8edf0}
+    .live-map{background:#e8edf0}
+    .tariff-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+    .tariff-service-card{display:flex;flex-direction:column;gap:11px;min-width:0;padding:13px;border:1px solid #dce6ef;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.045)}
+    .tariff-service-head{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:0 0 9px;border-bottom:1px solid #e8edf2}
+    .tariff-row-number{display:inline-flex;width:23px;height:23px;align-items:center;justify-content:center;border-radius:6px;background:#eff6ff;color:#075985;font-size:11px;font-weight:900}
+    .tariff-service-head h4{margin:0!important;color:#0f3554;font-size:13px!important;font-weight:900;line-height:1.25}
+    .tariff-service-head small{display:block;margin-top:3px;color:#64748b;font-size:10px;line-height:1.3}
+    .tariff-actions{gap:5px}
+    .tariff-icon-btn{width:30px;height:30px;border-radius:7px}
+    .tariff-fields{display:grid;grid-template-columns:1fr;gap:7px}
+    .tariff-fields>div{padding:8px 9px;border:1px solid #edf2f7;border-radius:7px;background:#f8fafc}
+    .tariff-fields label{font-size:10px;color:#64748b;font-weight:750}
+    .tariff-fields strong{font-size:14px;line-height:1.25}
+    .tariff-toolbar{align-items:center;margin-bottom:15px}
+    .tariff-add-btn{min-height:38px;padding:9px 13px}
+    @media(min-width:1200px){.tariff-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(min-width:760px) and (max-width:1199px){.tariff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:759px){.tariff-grid{grid-template-columns:1fr}.tariff-service-card{padding:12px}}
+    /* Status driver besar, tebal, dan mudah dibedakan. */
+    .driver-map-meta-row{align-items:center;gap:12px}
+    .driver-map-meta-row label{font-size:14px;font-weight:900;color:#0f3554}
+    .driver-status-select{width:190px;max-width:52%;min-height:46px;padding:9px 38px 9px 13px!important;border-radius:12px!important;font-size:17px!important;font-weight:950!important;letter-spacing:.35px;border-width:2px!important;background-color:#fff!important}
+    .driver-status-select.status-online{color:#15803d!important;border-color:#86efac!important;background:#f0fdf4!important}
+    .driver-status-select.status-offline{color:#b91c1c!important;border-color:#fca5a5!important;background:#fef2f2!important}
+    .driver-status-select.status-proses{color:#a16207!important;border-color:#fcd34d!important;background:#fffbeb!important}
+    .driver-status-select option{font-size:16px;font-weight:850;color:#0f172a;background:#fff}
+    .driver-live-map-card .live-map-wrap{height:340px;background:#e8eee9}
+    .live-map .leaflet-tile{background:#edf1ed}
+    .live-map .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.88)}
+    .driver-route-line{filter:drop-shadow(0 1px 2px rgba(15,23,42,.28))}
+    @media(max-width:700px){.driver-live-map-card .live-map-wrap{height:300px}.driver-status-select{width:100%;max-width:100%;font-size:17px!important}}
+
   </style>
 </head>
 <body>
@@ -2153,53 +2246,26 @@
             <div id="drv-admin-notif-list"></div>
           </div>
 
-          <div class="radar-status-card">
+          <section class="driver-live-map-card card-box" aria-label="Peta lokasi driver realtime">
             <div class="radar-card-header">
-              <h4>Status & Radar Wilayah Driver</h4>
-              <span id="radar-updated-label" style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Siap</span>
+              <h4><span aria-hidden="true">🏍️</span> Map Driver</h4>
+              <span class="live-map-status"><span class="gps-live-dot"></span> LIVE GPS</span>
             </div>
-
-            <div class="status-switch-row">
-              <button type="button" class="btn-status-opt" id="btn-st-online" onclick="updateDriverStatus('online')">
-                <span class="status-dot"></span> Online
-              </button>
-              <button type="button" class="btn-status-opt" id="btn-st-offline" onclick="updateDriverStatus('offline')">
-                <span class="status-dot"></span> Offline
-              </button>
-              <button type="button" class="btn-status-opt" id="btn-st-proses" onclick="updateDriverStatus('proses')">
-                <span class="status-dot"></span> Proses
-              </button>
+            <div class="driver-map-meta-row">
+              <label for="drv-map-status">Status saya</label>
+              <select id="drv-map-status" class="form-control driver-status-select status-online" onchange="updateDriverStatus(this.value)" aria-label="Ubah status driver">
+                <option value="online">Online</option>
+                <option value="proses">Proses</option>
+                <option value="offline">Offline</option>
+              </select>
             </div>
-
-            <div class="radar-controls-row">
-              <select id="drv-radar-zone" class="form-control" style="padding: 9px 12px; font-size: 13px;" onchange="handleZoneChange()"></select>
-              <button type="button" class="btn-radar-scan" onclick="pingRadarScan()">Pindai Radar</button>
+            <div class="admin-map-toolbar">
+              <span><span class="gps-live-dot"></span><strong id="driver-gps-state">GPS menunggu izin lokasi</strong></span>
+              <span id="driver-gps-coordinate">Koordinat belum tersedia</span>
             </div>
-
-            <div class="radar-scope-box" id="radar-scope-box">
-              <div class="radar-svg-wrap">
-                <svg viewBox="0 0 120 120" width="104" height="104" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="60" cy="60" r="54" fill="rgba(12, 74, 110, 0.7)" stroke="#7dd3fc" stroke-width="1.5"/>
-                  <circle cx="60" cy="60" r="36" fill="none" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="3 3"/>
-                  <circle cx="60" cy="60" r="18" fill="none" stroke="#bae6fd" stroke-width="1.2"/>
-                  <line x1="6" y1="60" x2="114" y2="60" stroke="#7dd3fc" stroke-width="1"/>
-                  <line x1="60" y1="6" x2="60" y2="114" stroke="#7dd3fc" stroke-width="1"/>
-                  <g class="radar-sweep">
-                    <path d="M60 60 L60 6 A54 54 0 0 1 106.8 33 Z" fill="rgba(186, 230, 253, 0.38)"/>
-                    <line x1="60" y1="60" x2="60" y2="6" stroke="#e0f2fe" stroke-width="2"/>
-                  </g>
-                  <circle cx="82" cy="36" r="3" fill="#bae6fd"/>
-                  <circle cx="38" cy="76" r="2.8" fill="#facc15"/>
-                  <circle id="radar-center-dot" cx="60" cy="60" r="5.5" fill="#4ade80" stroke="#ffffff" stroke-width="1.8"/>
-                </svg>
-              </div>
-              <div class="radar-meta-info">
-                <div class="zone-name" id="radar-zone-title">Jatibarang</div>
-                <div class="zone-sub" id="radar-zone-desc">Radius aktif 4,0 km • Pasar Jatibarang & Stasiun</div>
-                <span class="zone-tag" id="radar-status-caption">Status: ONLINE</span>
-              </div>
-            </div>
-          </div>
+            <div class="live-map-wrap"><div id="driver-live-map" class="live-map" aria-label="Peta posisi motor driver realtime"></div></div>
+            <div class="map-caption">Ikon motor bergerak mengikuti perubahan lokasi GPS perangkat. Izinkan akses lokasi dan gunakan HTTPS agar posisi dapat dibagikan ke AdminLTE.</div>
+          </section>
         </div>
 
         <!-- VIEW 2: DOMPET -->
@@ -2328,6 +2394,7 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button type="button" class="btn-sidebar-toggle" id="btn-admin-sidebar-toggle" onclick="toggleAdminSidebar()" aria-expanded="true" title="Sembunyikan atau tampilkan sidebar" aria-label="Sembunyikan atau tampilkan sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="admin-sidebar-toggle-label" class="hidden">Sembunyikan Menu</span></button>
           <span class="sync-pill hidden" id="adm-sync-pill" title="Status Sinkronisasi Realtime">
             <span class="sync-dot"></span>
             <span id="adm-sync-label"></span>
@@ -2356,17 +2423,20 @@
               <span class="lte-nav-left"><span id="lte-icon-home"></span><span>Dashboard &amp; Order</span></span>
             </button>
             <button type="button" class="lte-nav-item" data-tab="saldo" onclick="switchAdminTab('saldo')">
-              <span class="lte-nav-left"><span id="lte-icon-saldo"></span><span>Saldo &amp; Penarikan</span></span>
+              <span class="lte-nav-left"><span id="lte-icon-saldo"></span><span>Saldo</span></span>
               <span class="lte-nav-badge hidden" id="lte-wd-badge">0</span>
             </button>
             <button type="button" class="lte-nav-item" data-tab="transaksi" onclick="switchAdminTab('transaksi')">
               <span class="lte-nav-left"><span id="lte-icon-transaksi"></span><span>Riwayat Transaksi</span></span>
             </button>
             <button type="button" class="lte-nav-item" data-tab="driver" onclick="switchAdminTab('driver')">
-              <span class="lte-nav-left"><span id="lte-icon-driver"></span><span>Manajemen Driver</span></span>
+              <span class="lte-nav-left"><span id="lte-icon-driver"></span><span>User Driver</span></span>
             </button>
             <button type="button" class="lte-nav-item" data-tab="radar" onclick="switchAdminTab('radar')">
-              <span class="lte-nav-left"><span id="lte-icon-radar"></span><span>Radar Wilayah</span></span>
+              <span class="lte-nav-left"><span id="lte-icon-radar"></span><span>Map Driver</span></span>
+            </button>
+            <button type="button" class="lte-nav-item" data-tab="tarif" onclick="switchAdminTab('tarif')">
+              <span class="lte-nav-left"><span id="lte-icon-tarif"></span><span>Tarif Jasa Pandawa</span></span>
             </button>
             <button type="button" class="lte-nav-item" data-tab="versi" onclick="switchAdminTab('versi')">
               <span class="lte-nav-left"><span id="lte-icon-versi"></span><span>Setting &amp; User</span></span>
@@ -2400,16 +2470,35 @@
               </div>
             </div>
 
-            <div class="card-box">
-              <h3>Kirim Notif Order & Nomor Pelanggan</h3>
+            <div class="pc-two-col-grid admin-order-workspace">
+              <div class="card-box">
+                <h3>Kirim Notif Order & Nomor Pelanggan</h3>
               <form onsubmit="handleAdminSendNotif(event)">
                 <div class="form-group">
                   <label for="adm-notif-target">Tujuan Driver</label>
                   <select id="adm-notif-target" class="form-control" required></select>
                 </div>
+                <div class="form-group">
+                  <label for="adm-notif-service">Pilihan Layanan</label>
+                  <select id="adm-notif-service" class="form-control" required onchange="populateNotifTariffOptions()">
+                    <option value="">Pilih layanan Pandawa</option>
+                    <option value="ojek">Pandawa OJEK</option>
+                    <option value="food">Pandawa FOOD</option>
+                    <option value="kurir">Pandawa KURIR</option>
+                    <option value="hemat">Pandawa HEMAT</option>
+                  </select>
+                </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                  <div class="form-group">
-                    <label for="adm-notif-customer-hp">Nomor Pelanggan (WA)</label>
+                  <div class="form-group" style="grid-column:1/-1;">
+                    <label for="adm-notif-tariff">Pilihan Ongkos Tarif</label>
+                    <select id="adm-notif-tariff" class="form-control" required onchange="applySelectedNotifTariff()">
+                      <option value="">Pilih layanan terlebih dahulu</option>
+                    </select>
+                  </div>
+                  <input type="hidden" id="adm-notif-ongkir" value="" />
+                </div>
+                <div class="form-group">
+                  <label for="adm-notif-customer-hp">Nomor Pelanggan (WA)</label>
                     <input
                       type="tel"
                       id="adm-notif-customer-hp"
@@ -2419,19 +2508,7 @@
                       oninput="this.value = this.value.replace(/[^0-9+]/g, '')"
                     />
                   </div>
-                  <div class="form-group">
-                    <label for="adm-notif-ongkir">Ongkos Kirim (Rp)</label>
-                    <input
-                      type="number"
-                      id="adm-notif-ongkir"
-                      class="form-control"
-                      min="0"
-                      step="500"
-                      placeholder="Contoh: 20000"
-                      required
-                    />
-                  </div>
-                </div>
+
                 <div class="form-group">
                   <label for="adm-notif-text">Pesan Teks Notifikasi</label>
                   <textarea
@@ -2444,8 +2521,9 @@
                 <button type="submit" class="btn-primary">Kirim Notif ke Driver</button>
               </form>
 
-              <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #bae6fd;">
-                <span style="font-size: 11.5px; font-weight: 800; color: #0369a1;">Status Kiriman Notif & Order:</span>
+              </div>
+              <div class="card-box admin-order-status-card">
+                <h3>Status Kiriman Notif &amp; Order</h3>
                 <div id="adm-sent-notif-list" style="margin-top: 8px;"></div>
               </div>
             </div>
@@ -2542,53 +2620,49 @@
             </div>
           </div>
 
-          <!-- TAB 5: RADAR DRIVER (KIRI: TAMBAH WILAYAH, KANAN: PANTAU & ATUR) -->
+          <!-- TAB 5: MAP DRIVER REALTIME -->
           <div id="tab-radar" class="hidden">
-            <div class="radar-pc-two-col">
-              <!-- KOLOM KIRI: TAMBAH WILAYAH RADAR BARU -->
-              <div class="card-box">
-                <h3>Tambah Wilayah Radar Baru</h3>
-                <form onsubmit="handleAdminAddRadarZone(event)">
-                  <div class="form-group">
-                    <label for="new-zone-name">Nama Wilayah Baru</label>
-                    <input type="text" id="new-zone-name" class="form-control" placeholder="Contoh: Patrol atau Kandanghaur" required />
-                  </div>
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <div class="form-group">
-                      <label for="new-zone-radius">Radius Radar</label>
-                      <input type="text" id="new-zone-radius" class="form-control" placeholder="Contoh: 3,5 km" value="3,5 km" required />
-                    </div>
-                    <div class="form-group">
-                      <label for="new-zone-coord">Koordinat (Opsional)</label>
-                      <input type="text" id="new-zone-coord" class="form-control" placeholder="Contoh: 6.3100° LS, 108.0000° BT" />
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label for="new-zone-spot">Titik Kumpul / Area Pantau</label>
-                    <input type="text" id="new-zone-spot" class="form-control" placeholder="Contoh: Pasar Jatibarang, Jl. Raya Pantura" required />
-                  </div>
-                  <button type="submit" class="btn-primary">+ Tambah Wilayah Radar</button>
-                </form>
-
-                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #bae6fd;">
-                  <span style="font-size: 11.5px; font-weight: 800; color: #0369a1;">Daftar Wilayah Terdaftar:</span>
-                  <div class="zone-chip-list" id="adm-zone-chip-list"></div>
-                </div>
+            <div class="card-box">
+              <div class="radar-card-header">
+                <h3>Map Driver Realtime</h3>
+                <span class="live-map-status"><span class="gps-live-dot"></span> PEMANTAUAN LIVE</span>
               </div>
-
-              <!-- KOLOM KANAN: PANTAU & ATUR RADAR DRIVER -->
-              <div class="card-box">
-                <h3>Pantau &amp; Atur Radar Driver</h3>
-                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
-                  Atur status <strong>Online</strong>, <strong>Offline</strong>, atau <strong>Proses</strong> serta wilayah radar tiap driver.
-                </p>
-                <div id="adm-radar-list"></div>
+              <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;line-height:1.5;">Pantau pergerakan motor driver berdasarkan lokasi GPS terbaru. Pilih marker untuk melihat identitas, status, wilayah, dan waktu pembaruan.</p>
+              <div class="admin-map-panel">
+                <div class="admin-map-toolbar"><strong>Lokasi seluruh driver</strong><span id="admin-map-updated">Menunggu data GPS</span></div>
+                <div class="live-map-wrap"><div id="admin-driver-map" class="live-map" aria-label="Peta pemantauan seluruh driver"></div></div>
+                <div class="map-caption">Peta diperbarui mengikuti sinkronisasi database. Driver perlu mengaktifkan izin lokasi dan menjaga aplikasi tetap berjalan agar posisi terkirim.</div>
               </div>
+              <h3 style="margin-top:18px">Status &amp; kontrol setiap driver</h3>
+              <div id="adm-radar-list"></div>
             </div>
           </div>
 
-          <!-- TAB 6: SETTING -->
+          <!-- TAB 6: TARIF JASA PANDAWA -->
+          <div id="tab-tarif" class="hidden">
+            <div class="card-box">
+              <div class="tariff-toolbar">
+                <div><h3>Tarif Jasa Pandawa</h3><p style="font-size:12px;color:var(--text-muted);margin-top:5px;line-height:1.5;">Kelola daftar layanan dan harga tarif tetap setiap layanan.</p></div>
+                <button type="button" class="tariff-add-btn" id="btn-add-service-tariff" onclick="openServiceTariffEditor()"><span aria-hidden="true">＋</span> Tambah Tarif</button>
+              </div>
+              <form id="service-tariff-editor" class="tariff-editor" hidden onsubmit="saveServiceTariffItem(event)">
+                <div class="tariff-service-head"><h4 id="tariff-editor-title">Tambah layanan</h4><button type="button" class="tariff-icon-btn" title="Tutup" aria-label="Tutup" onclick="closeServiceTariffEditor()">✕</button></div>
+                <input type="hidden" id="tarif-edit-key" />
+                <div class="tariff-fields">
+                  <div class="form-group"><label for="tarif-service-category">Kelompok layanan</label><select id="tarif-service-category" class="form-control" required><option value="ojek">Pandawa OJEK</option><option value="food">Pandawa FOOD</option><option value="kurir">Pandawa KURIR</option><option value="hemat">Pandawa HEMAT</option></select></div>
+                  <div class="form-group"><label for="tarif-service-name">Nama tarif / kode</label><input id="tarif-service-name" class="form-control" type="text" maxlength="60" placeholder="Contoh: OJEK atau EXPRES" required /></div>
+                  <div class="form-group"><label for="tarif-service-base">Harga (Rp)</label><input id="tarif-service-base" class="form-control" type="number" min="0" step="500" placeholder="Masukkan tarif" /></div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="submit" class="btn-primary">Simpan Layanan</button><button type="button" class="btn-secondary" onclick="closeServiceTariffEditor()">Batal</button></div>
+              </form>
+              <div id="service-tariff-list" class="tariff-grid"></div>
+              <p class="tariff-note">Data tarif disimpan pada konfigurasi database aplikasi dan ikut dalam sinkronisasi JSON server. Mengubah konfigurasi ini tidak mengubah order yang sudah berjalan.</p>
+            </div>
+          </div>
+
+          <!-- TAB 7: SETTING -->
           <div id="tab-versi" class="hidden">
+            <div class="pc-two-col-grid admin-user-workspace">
             <div class="card-box" id="add-admin-user-box">
               <h3>Tambah User Panel (Admin / Owner / Petugas / Demo)</h3>
               <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45;">
@@ -2655,9 +2729,10 @@
               </form>
             </div>
 
-            <div class="card-box">
+            <div class="card-box admin-account-list-card">
               <h3>Daftar Akun Admin, Owner, Petugas &amp; Demo</h3>
               <div id="adm-admin-users-list"></div>
+            </div>
             </div>
 
             <div class="pc-two-col-grid">
@@ -2728,7 +2803,7 @@
             </div>
           </div>
 
-          <!-- TAB 7: DATABASE -->
+          <!-- TAB 8: DATABASE -->
           <div id="tab-pengaturan" class="hidden">
             <div class="card-box">
               <h3>DB JSON & Backup Database</h3>
@@ -2747,20 +2822,17 @@
                 </div>
               </div>
               <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
-                Seluruh data otomatis tersimpan di <strong>DB JSON</strong> (<code>pandawa_json_db_v1</code> &amp; IndexedDB) dan tersinkronisasi lintas tab/perangkat saat API server tersedia. Anda dapat mengunduh file JSON database atau memulihkannya kapan saja.
+                Kelola cadangan database aplikasi. Gunakan Backup Database untuk menyimpan salinan data, atau Upload Database untuk memulihkan data dari file cadangan JSON.
               </p>
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button type="button" class="btn-primary" onclick="downloadJsonDatabase()">
-                  Unduh File DB JSON (.json)
-                </button>
+              <div class="db-action-grid">
                 <button type="button" class="btn-secondary btn-green" onclick="exportFullDatabase()">
-                  Backup DATABASE Sekarang
+                  <span aria-hidden="true">⤓</span> Backup Database
                 </button>
-                <div style="padding-top: 8px; border-top: 1px dashed #bae6fd;">
-                  <label for="import-db-file" style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px;">Restore dari File DB JSON (.json):</label>
-                  <input type="file" id="import-db-file" accept=".json" class="form-control" style="font-size: 12.5px; margin-bottom: 8px;" />
-                  <button type="button" class="btn-secondary" style="width: 100%;" onclick="importFullDatabase()">
-                    Import &amp; Pulihkan DB JSON
+                <div class="db-upload-action">
+                  <label for="import-db-file" class="db-upload-label">Pilih File Backup Database (.json)</label>
+                  <input type="file" id="import-db-file" accept=".json,application/json" class="form-control" style="font-size:12px;margin-bottom:8px;" />
+                  <button type="button" class="btn-secondary" style="width:100%;" onclick="importFullDatabase()">
+                    <span aria-hidden="true">⤒</span> Upload Database
                   </button>
                 </div>
               </div>
@@ -2790,7 +2862,11 @@
         </button>
         <button type="button" class="admin-tab" data-tab="radar" onclick="switchAdminTab('radar', this)">
           <span id="adm-icon-radar"></span>
-          <span>RADAR</span>
+          <span>MAP DRIVER</span>
+        </button>
+        <button type="button" class="admin-tab" data-tab="tarif" onclick="switchAdminTab('tarif', this)">
+          <span aria-hidden="true">💰</span>
+          <span>TARIF</span>
         </button>
         <button type="button" class="admin-tab" data-tab="versi" onclick="switchAdminTab('versi', this)">
           <span id="adm-icon-versi"></span>
@@ -3359,6 +3435,10 @@
       `;
     }
 
+    function getTariffIconSvg() {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.7-1-3-1-1.7 0-2.8.8-2.8 2s1.1 1.8 2.8 2.2 2.8 1 2.8 2.3-1.1 2.2-2.9 2.2c-1.2 0-2.3-.4-3.1-1.2M12 5.5v13"/></svg>`;
+    }
+
     function getVersionIconSvg() {
       return `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3472,6 +3552,7 @@
       document.getElementById("lte-icon-transaksi").innerHTML = getTrxTabIconSvg();
       document.getElementById("lte-icon-driver").innerHTML = getDriversIconSvg();
       document.getElementById("lte-icon-radar").innerHTML = getRadarIconSvg();
+      document.getElementById("lte-icon-tarif").innerHTML = getTariffIconSvg();
       document.getElementById("lte-icon-versi").innerHTML = getVersionIconSvg();
       document.getElementById("lte-icon-pengaturan").innerHTML = getDbAccountIconSvg();
 
@@ -3519,7 +3600,18 @@
       key: "app_version_config",
       copyright: "Copyright @ 2026 Pandawa Delivery System",
       version: "0.9",
-      serviceFeePercent: 25
+      serviceFeePercent: 25,
+      serviceTariffs: {
+        ojek: { name: "OJEK", service: "ojek", base: 5000 },
+        "ojek-2": { name: "OJEK", service: "ojek", base: 5000 },
+        food: { name: "FOOD", service: "food", base: 5000 },
+        "food-2": { name: "FOOD", service: "food", base: 5000 },
+        kurir: { name: "KURIR", service: "kurir", base: 5000 },
+        "kurir-2": { name: "KURIR", service: "kurir", base: 5000 },
+        "expres-1": { name: "EXPRES", service: "kurir", base: 50000 },
+        "expres-2": { name: "EXPRES", service: "kurir", base: 100000 },
+        hemat: { name: "HEMAT", service: "hemat", base: null }
+      }
     };
 
     const DEFAULT_RADAR_ZONES = {
@@ -4255,6 +4347,15 @@
        3. STATE, NOTIF ADMIN + PROSES + CLOSE ORDER + POTONGAN BIAYA LAYANAN
        ===================================================================== */
     let currentUser = null;
+    let driverGpsWatchId = null;
+    let driverMap = null;
+    let adminDriverMap = null;
+    let driverMapMarker = null;
+    let driverMovementLine = null;
+    let driverMovementPoints = [];
+    let adminDriverMarkers = new Map();
+    let lastGpsWriteAt = 0;
+    const DEFAULT_MAP_CENTER = [-6.4737, 108.3086];
     let currentDriverNav = "home";
     let hideSaldo = false;
     let currentDriverFilter = "all";
@@ -4275,11 +4376,21 @@
       return digits;
     }
 
-    function buildWhatsAppUrl(rawPhone, pesanText = "") {
+    function buildWhatsAppUrl(rawPhone, order = {}) {
       const waNum = formatWaPhone62(rawPhone);
       if (!waNum) return "#";
-      const encodedMsg = encodeURIComponent(pesanText ? `Halo Kak, info dari Pandawa Delivery: ${pesanText}` : "Halo Kak, dari Driver Pandawa Delivery.");
-      return `https://wa.me/${waNum}?text=${encodedMsg}`;
+      const driverName = order.assignedDriverName || order.targetLabel || order.targetDriverName || "Pandawa Delivery";
+      const pesanOrder = order.pesan || "-";
+      const ongkir = Number(order.ongkir || 0);
+      const message = [
+        "Halo Kak,",
+        "Info dari Pandawa Delivery",
+        `Dengan Draiver : ${driverName}`,
+        `Pesan Order : ${pesanOrder}`,
+        `Ongkos Kirim : ${formatRupiah(ongkir)}`,
+        "Status : Siap di Proses"
+      ].join("\n");
+      return `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
     }
 
     async function handleAdminSendNotif(e) {
@@ -4289,10 +4400,16 @@
       const targetDriverId = targetSelect.value;
       const targetLabel = targetSelect.options[targetSelect.selectedIndex]?.textContent || targetDriverId;
       const customerPhone = document.getElementById("adm-notif-customer-hp").value.trim();
-      const ongkir = Number(document.getElementById("adm-notif-ongkir").value || 0);
+      const service = document.getElementById("adm-notif-service").value;
+      const tariffKey = document.getElementById("adm-notif-tariff").value;
+      const selectedTariff = getServiceTariffEntries().find(x => x.key === tariffKey && x.service === service);
+      const ongkir = selectedTariff && selectedTariff.base !== null ? Number(selectedTariff.base) : NaN;
       const pesan = document.getElementById("adm-notif-text").value.trim();
 
-      if (!customerPhone || !pesan) return;
+      if (!customerPhone || !pesan || !selectedTariff || !Number.isFinite(ongkir)) {
+        showTrxFloatingPopup({ tipe:"keluar", title:"Tarif belum dipilih", nominalText:"Pilih layanan dan harga", desc:"Ongkos kirim diambil otomatis dari Tarif Jasa Pandawa." });
+        return;
+      }
 
       showLoading("Mengirim notifikasi & order ke driver...");
       await waitMs(250);
@@ -4302,6 +4419,10 @@
         targetDriverId,
         targetLabel,
         customerPhone,
+        serviceCode: service,
+        serviceName: ({ojek:"Pandawa OJEK",food:"Pandawa FOOD",kurir:"Pandawa KURIR",hemat:"Pandawa HEMAT"}[service] || service),
+        tariffKey,
+        tariffName: selectedTariff.name,
         ongkir: Math.max(0, ongkir),
         pesan,
         orderStatus: "tersedia",
@@ -4313,6 +4434,8 @@
       await dbPut("notifications", notifItem);
       await broadcastDbUpdate("notif_sent", { notifId: notifItem.notifId, targetDriverId });
       document.getElementById("adm-notif-customer-hp").value = "";
+      document.getElementById("adm-notif-service").value = "";
+      document.getElementById("adm-notif-tariff").innerHTML = `<option value="">Pilih layanan terlebih dahulu</option>`;
       document.getElementById("adm-notif-ongkir").value = "";
       document.getElementById("adm-notif-text").value = "";
 
@@ -4772,6 +4895,197 @@
       return "ONLINE";
     }
 
+    function syncDriverMapStatusStyle(status) {
+      const el=document.getElementById("drv-map-status");
+      if(!el) return;
+      const norm=normalizeDriverStatus(status);
+      el.value=norm;
+      el.classList.remove("status-online","status-offline","status-proses");
+      el.classList.add(`status-${norm}`);
+    }
+
+    function motorIcon(status = "online") {
+      return L.divIcon({className:"",html:`<div class="motor-marker ${status === "offline" ? "offline" : ""}">🏍️</div>`,iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-18]});
+    }
+
+    // Peta jalan ilustratif offline. Ini adalah basemap visual, bukan jalan navigasi
+    // resmi dan bukan posisi driver simulasi. Marker motor tetap hanya dari GPS asli.
+    function createPandawaOfflineStreetLayer() {
+      if (!window.L || window.PandawaOfflineStreetLayer) return window.PandawaOfflineStreetLayer || null;
+      const OfflineStreetLayer = L.GridLayer.extend({
+        createTile: function(coords) {
+          const canvas=document.createElement("canvas"); canvas.width=256; canvas.height=256;
+          const ctx=canvas.getContext("2d"), w=256, h=256;
+          const seed=Math.abs((coords.x*73856093)^(coords.y*19349663));
+          const rnd=(n)=>((seed+(n*2654435761))>>>0)/4294967295;
+          ctx.fillStyle="#edf1ed";ctx.fillRect(0,0,w,h);
+          // Area hijau/taman dan blok bangunan.
+          ctx.fillStyle="#dcebdc";
+          ctx.beginPath();ctx.moveTo(10,18);ctx.lineTo(75,10);ctx.lineTo(92,62);ctx.lineTo(55,94);ctx.lineTo(12,76);ctx.closePath();ctx.fill();
+          ctx.beginPath();ctx.moveTo(168,158);ctx.lineTo(239,145);ctx.lineTo(250,224);ctx.lineTo(195,245);ctx.closePath();ctx.fill();
+          ctx.fillStyle="#e2e5e3";
+          for(let i=0;i<16;i++){
+            const x=8+Math.floor(rnd(i+1)*226),y=8+Math.floor(rnd(i+29)*226);
+            const bw=10+Math.floor(rnd(i+53)*22),bh=8+Math.floor(rnd(i+71)*17);
+            ctx.fillRect(x,y,bw,bh);
+          }
+          // Jalan lokal membentuk jaringan blok yang tersambung di tepi tile.
+          ctx.lineCap="round";ctx.lineJoin="round";
+          const vertical=[38,126,218], horizontal=[42,130,218];
+          ctx.strokeStyle="#d0d7d8";ctx.lineWidth=15;
+          vertical.forEach(x=>{ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x,268);ctx.stroke();});
+          horizontal.forEach(y=>{ctx.beginPath();ctx.moveTo(-12,y);ctx.lineTo(268,y);ctx.stroke();});
+          ctx.strokeStyle="#ffffff";ctx.lineWidth=10;
+          vertical.forEach(x=>{ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x,268);ctx.stroke();});
+          horizontal.forEach(y=>{ctx.beginPath();ctx.moveTo(-12,y);ctx.lineTo(268,y);ctx.stroke();});
+          // Jalan utama diagonal dengan bahu jalan.
+          const shift=Math.floor(rnd(91)*45)-22;
+          ctx.strokeStyle="#c4ced0";ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(-20,205+shift);ctx.bezierCurveTo(58,178+shift,154,92-shift,278,35-shift);ctx.stroke();
+          ctx.strokeStyle="#fff";ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(-20,205+shift);ctx.bezierCurveTo(58,178+shift,154,92-shift,278,35-shift);ctx.stroke();
+          // Jalur air kecil sebagai orientasi visual.
+          ctx.strokeStyle="#a9d5e8";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,92);ctx.bezierCurveTo(62,108,96,76,144,102);ctx.bezierCurveTo(188,127,214,92,266,110);ctx.stroke();
+          // Label jalan lokal dan nama area generik.
+          ctx.save();ctx.fillStyle="#718096";ctx.font="9px Arial";ctx.textAlign="center";
+          ctx.fillText("JALAN LOKAL",126,122);ctx.save();ctx.translate(206,178);ctx.rotate(-Math.PI/2);ctx.fillText("JALAN UTAMA",0,0);ctx.restore();
+          ctx.fillStyle="#7a9a82";ctx.font="bold 9px Arial";ctx.fillText("AREA HIJAU",49,56);
+          ctx.restore();
+          return canvas;
+        }
+      });
+      window.PandawaOfflineStreetLayer=new OfflineStreetLayer({tileSize:256,opacity:1,updateWhenIdle:true});
+      return window.PandawaOfflineStreetLayer;
+    }
+
+    function addPandawaMapBase(map) {
+      if (!map || !window.L || map._pandawaBaseAdded) return;
+      const offlineLayer = createPandawaOfflineStreetLayer();
+      if (offlineLayer) offlineLayer.addTo(map);
+      const roadTiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a>",
+        crossOrigin: true
+      });
+      roadTiles.addTo(map);
+      roadTiles.on("tileerror", function(){
+        const status = document.getElementById("driver-gps-state");
+        if (status && !currentUser?.location) status.textContent = "Peta jalan offline • menunggu GPS";
+        const adminStatus = document.getElementById("admin-map-updated");
+        if (adminStatus && !adminDriverMarkers.size) adminStatus.textContent = "Peta jalan offline • menunggu data GPS";
+      });
+      map._pandawaBaseAdded = true;
+    }
+
+    function initDriverLiveMap() {
+      const el = document.getElementById("driver-live-map");
+      if (!el || !window.L) return;
+      if (!driverMap) {
+        driverMap = L.map(el,{zoomControl:true}).setView(DEFAULT_MAP_CENTER,14);
+        addPandawaMapBase(driverMap);
+      }
+      if (currentUser?.status) syncDriverMapStatusStyle(currentUser.status);
+      if (!currentUser?.location) {
+        const state=document.getElementById("driver-gps-state");
+        if(state) state.textContent="Peta jalan siap • menunggu lokasi GPS";
+      }
+      setTimeout(()=>driverMap && driverMap.invalidateSize(),180);
+      const loc = currentUser && currentUser.location;
+      if (loc && Number.isFinite(Number(loc.lat)) && Number.isFinite(Number(loc.lng))) showDriverMapPosition(loc.lat,loc.lng);
+    }
+
+    function showDriverMapPosition(lat,lng) {
+      if (!window.L || !driverMap) return;
+      const point=[Number(lat),Number(lng)];
+      if (!driverMapMarker) driverMapMarker=L.marker(point,{icon:motorIcon(currentUser?.status)}).addTo(driverMap);
+      else driverMapMarker.setLatLng(point).setIcon(motorIcon(currentUser?.status));
+      driverMapMarker.bindPopup(`<strong>${escapeHtml(currentUser?.nama || "Driver")}</strong><br>${escapeHtml(currentUser?.id || "")}<br>Posisi GPS aktif`);
+      if (driverMap.getZoom() < 15) driverMap.setZoom(16);
+      driverMap.panTo(point, { animate: true, duration: 0.6 });
+      const coord=document.getElementById("driver-gps-coordinate");
+      if(coord) coord.textContent=`${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+    }
+
+    async function publishDriverLocation(position) {
+      if (!currentUser || normalizeDriverStatus(currentUser.status)==="offline") return;
+      const lat=position.coords.latitude, lng=position.coords.longitude;
+      const now=Date.now();
+      currentUser.location={lat,lng,accuracy:Math.round(position.coords.accuracy||0),heading:position.coords.heading,speed:position.coords.speed,updatedAt:now};
+      showDriverMapPosition(lat,lng);
+      if (window.L && driverMap) {
+        const last=driverMovementPoints[driverMovementPoints.length-1];
+        if (!last || L.latLng(last).distanceTo(L.latLng(lat,lng)) >= 4) {
+          driverMovementPoints.push([lat,lng]);
+          if (driverMovementPoints.length>300) driverMovementPoints=driverMovementPoints.slice(-300);
+          if (!driverMovementLine) driverMovementLine=L.polyline(driverMovementPoints,{color:"#0284c7",weight:5,opacity:.88,lineCap:"round",lineJoin:"round",className:"driver-route-line"}).addTo(driverMap);
+          else driverMovementLine.setLatLngs(driverMovementPoints);
+        }
+      }
+      const gpsState=document.getElementById("driver-gps-state");
+      if(gpsState) gpsState.textContent=`GPS aktif • akurasi ±${currentUser.location.accuracy} m`;
+      // Batasi penulisan database maksimal sekali tiap 5 detik untuk menghemat kuota.
+      if(now-lastGpsWriteAt<5000) return;
+      lastGpsWriteAt=now;
+      try {
+        await dbPut("users",currentUser);
+        await broadcastDbUpdate("driver_location",{driverId:currentUser.id,location:currentUser.location});
+      } catch(err) { console.warn("Gagal mengirim lokasi driver",err); }
+    }
+
+    function startDriverGpsTracking() {
+      if (!currentUser || normalizeDriverStatus(currentUser.status)==="offline") return;
+      initDriverLiveMap();
+      if (!navigator.geolocation) {
+        const state=document.getElementById("driver-gps-state"); if(state) state.textContent="Perangkat tidak mendukung GPS";
+        return;
+      }
+      if (driverGpsWatchId !== null) navigator.geolocation.clearWatch(driverGpsWatchId);
+      const state=document.getElementById("driver-gps-state"); if(state) state.textContent="Meminta izin lokasi perangkat…";
+      driverGpsWatchId=navigator.geolocation.watchPosition(publishDriverLocation,err=>{
+        const msg=err.code===1?"Izin lokasi ditolak":err.code===2?"Lokasi tidak tersedia":"GPS timeout";
+        const target=document.getElementById("driver-gps-state"); if(target) target.textContent=msg;
+      },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+    }
+
+    function stopDriverGpsTracking() {
+      if(driverGpsWatchId!==null && navigator.geolocation) navigator.geolocation.clearWatch(driverGpsWatchId);
+      driverGpsWatchId=null;
+      const state=document.getElementById("driver-gps-state"); if(state) state.textContent="GPS dihentikan (Offline)";
+    }
+
+    function initAdminDriverMap() {
+      const el=document.getElementById("admin-driver-map");
+      if(!el || !window.L) return;
+      if(!adminDriverMap){
+        adminDriverMap=L.map(el,{zoomControl:true}).setView(DEFAULT_MAP_CENTER,12);
+        addPandawaMapBase(adminDriverMap);
+      }
+      const mapLabel=document.getElementById("admin-map-updated");
+      if(mapLabel && !adminDriverMarkers.size) mapLabel.textContent="Peta jalan siap • menunggu driver mengirim GPS";
+      setTimeout(()=>adminDriverMap && adminDriverMap.invalidateSize(),180);
+    }
+
+    function renderAdminDriverMap(drivers) {
+      initAdminDriverMap();
+      if(!adminDriverMap) return;
+      const validIds=new Set(); const bounds=[];
+      drivers.forEach(d=>{
+        const loc=d.location;
+        if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return;
+        const id=String(d.id); validIds.add(id); const pt=[Number(loc.lat),Number(loc.lng)]; bounds.push(pt);
+        const status=normalizeDriverStatus(d.status);
+        const popup=`<strong>${escapeHtml(d.nama)}</strong><br>ID: ${escapeHtml(d.id)}<br>Status: ${getStatusLabel(status)}<br>Wilayah: ${escapeHtml(d.wilayah||"-")}<br>Update: ${new Date(loc.updatedAt||Date.now()).toLocaleString("id-ID")}`;
+        let marker=adminDriverMarkers.get(id);
+        if(!marker){marker=L.marker(pt,{icon:motorIcon(status)}).addTo(adminDriverMap);adminDriverMarkers.set(id,marker);}
+        marker.setLatLng(pt).setIcon(motorIcon(status)).bindPopup(popup);
+      });
+      for(const [id,marker] of adminDriverMarkers){if(!validIds.has(id)){adminDriverMap.removeLayer(marker);adminDriverMarkers.delete(id);}}
+      if(bounds.length && !adminDriverMap._pandawaInitialBoundsSet) {
+        adminDriverMap.fitBounds(bounds,{padding:[28,28],maxZoom:15});
+        adminDriverMap._pandawaInitialBoundsSet = true;
+      }
+      const label=document.getElementById("admin-map-updated");
+      if(label) label.textContent=`${bounds.length} driver mengirim lokasi GPS • ${new Date().toLocaleTimeString("id-ID")}`;
+    }
+
     function renderStatusBadgeHtml(status) {
       const norm = normalizeDriverStatus(status);
       return `<span class="status-pill ${norm}"><span class="status-dot"></span>${getStatusLabel(norm)}</span>`;
@@ -4793,6 +5107,8 @@
       const capEl = document.getElementById("radar-status-caption");
       const updEl = document.getElementById("radar-updated-label");
 
+      const statusSelect = document.getElementById("drv-map-status");
+      if (statusSelect) syncDriverMapStatusStyle(norm);
       if (!scopeBox) return;
 
       scopeBox.classList.toggle("is-offline", norm === "offline");
@@ -4813,10 +5129,10 @@
         updEl.textContent = "Radar Nonaktif";
       }
 
-      document.getElementById("btn-st-online").className = "btn-status-opt" + (norm === "online" ? " active-online" : "");
-      document.getElementById("btn-st-offline").className = "btn-status-opt" + (norm === "offline" ? " active-offline" : "");
-      document.getElementById("btn-st-proses").className = "btn-status-opt" + (norm === "proses" ? " active-proses" : "");
-
+      ["btn-st-online", "btn-st-offline", "btn-st-proses"].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) button.className = "btn-status-opt" + (id === `btn-st-${norm}` ? ` active-${norm}` : "");
+      });
       populateDriverZoneSelect(validZone);
     }
 
@@ -4830,6 +5146,9 @@
 
       document.getElementById("drv-status-badge-wrap").innerHTML = renderStatusBadgeHtml(norm);
       renderRadarVisual(norm, currentUser.wilayah);
+      const mapStatus = document.getElementById("drv-map-status");
+      if (mapStatus) syncDriverMapStatusStyle(norm);
+      if (norm === "offline") stopDriverGpsTracking(); else startDriverGpsTracking();
 
       showTrxFloatingPopup({
         tipe: norm === "offline" ? "keluar" : "masuk",
@@ -4954,7 +5273,13 @@
             key: DEFAULT_APP_META.key,
             copyright: saved.copyright || DEFAULT_APP_META.copyright,
             version: saved.version || DEFAULT_APP_META.version,
-            serviceFeePercent: isNaN(parsedFee) ? DEFAULT_APP_META.serviceFeePercent : parsedFee
+            serviceFeePercent: isNaN(parsedFee) ? DEFAULT_APP_META.serviceFeePercent : parsedFee,
+            serviceTariffs: Object.fromEntries(Object.entries({ ...DEFAULT_APP_META.serviceTariffs, ...(saved.serviceTariffs || {}) }).map(([key, value]) => {
+              const fallback = DEFAULT_APP_META.serviceTariffs[key];
+              const merged = { ...(fallback || {}), ...(value || {}) };
+              if (fallback && (merged.base === null || merged.base === undefined) && fallback.base !== null) merged.base = fallback.base;
+              return [key, merged];
+            }))
           }
         : { ...DEFAULT_APP_META };
       populateVersionFormInputs(appVersionConfig);
@@ -5375,6 +5700,7 @@
     }
 
     function logout() {
+      stopDriverGpsTracking();
       currentUser = null;
       currentDriverNav = "home";
       sessionStorage.removeItem("pandawa_session_id");
@@ -5394,6 +5720,7 @@
       const isDemo = role === "demo";
 
       document.body.classList.add("pc-adminlte-mode");
+      applyAdminSidebarPreference();
 
       const headingEl = document.getElementById("admin-topbar-heading");
       const infoEl = document.getElementById("admin-badge-info");
@@ -5418,6 +5745,8 @@
 
       const btnAddDriver = document.getElementById("btn-add-driver");
       if (btnAddDriver) btnAddDriver.classList.toggle("hidden", isDemo);
+      const btnAddTariff = document.getElementById("btn-add-service-tariff");
+      if (btnAddTariff) btnAddTariff.classList.toggle("hidden", isDemo);
 
       const addPanelUserBox = document.getElementById("add-admin-user-box");
       if (addPanelUserBox) addPanelUserBox.classList.toggle("hidden", isDemo);
@@ -5519,7 +5848,7 @@
         } else {
           notifListEl.innerHTML = visibleNotifs
             .map((n, idx) => {
-              const waHref = buildWhatsAppUrl(n.customerPhone, n.pesan);
+              const waHref = buildWhatsAppUrl(n.customerPhone, n);
               const st = n.orderStatus || "tersedia";
               const isAssignedToMe = String(n.assignedDriverId || "").toLowerCase() === currentUser.id.toLowerCase();
               const ongkir = Number(n.ongkir || 0);
@@ -5578,6 +5907,8 @@
       }
 
       renderRadarVisual(drvStatus, drvZone);
+      initDriverLiveMap();
+      if (drvStatus === "offline") stopDriverGpsTracking(); else startDriverGpsTracking();
 
       const allTrx = await dbGetAll("transactions");
       const myTrx = allTrx
@@ -5712,9 +6043,158 @@
     }
 
     /* =====================================================================
-       6. LOGIKA ADMIN / OWNER / DEMO (HOME, SALDO, TRANSAKSI, DRIVER, RADAR, SETTING, DATABASE)
+       6. LOGIKA ADMIN / OWNER / DEMO (HOME, SALDO, TRANSAKSI, DRIVER, MAP, TARIF, SETTING, DATABASE)
        ===================================================================== */
+    function toggleAdminSidebar() {
+      const hidden = document.body.classList.toggle("adminlte-sidebar-hidden");
+      const btn = document.getElementById("btn-admin-sidebar-toggle");
+      if (btn) { btn.setAttribute("aria-expanded", String(!hidden)); btn.title = hidden ? "Tampilkan menu" : "Sembunyikan menu"; btn.setAttribute("aria-label", btn.title); }
+      try { localStorage.setItem("pandawa_admin_sidebar_hidden", hidden ? "1" : "0"); } catch (e) {}
+      setTimeout(() => {
+        if (adminDriverMap) adminDriverMap.invalidateSize();
+      }, 180);
+    }
+
+    function applyAdminSidebarPreference() {
+      let hidden = false;
+      try { hidden = localStorage.getItem("pandawa_admin_sidebar_hidden") === "1"; } catch (e) {}
+      document.body.classList.toggle("adminlte-sidebar-hidden", hidden);
+      const btn = document.getElementById("btn-admin-sidebar-toggle");
+      if (btn) { btn.setAttribute("aria-expanded", String(!hidden)); btn.title = hidden ? "Tampilkan menu" : "Sembunyikan menu"; btn.setAttribute("aria-label", btn.title); }
+    }
+
+    function getServiceTariffEntries() {
+      const source = appVersionConfig.serviceTariffs || DEFAULT_APP_META.serviceTariffs;
+      const legacyLabels = { ojek: "OJEK", food: "FOOD", kurir: "KURIR", hemat: "HEMAT" };
+      return Object.entries(source).map(([key, value]) => ({
+        key,
+        name: value.name || legacyLabels[key] || key.toUpperCase(),
+        service: value.service || (key.startsWith("food") ? "food" : key.startsWith("kurir") || key.startsWith("expres") ? "kurir" : key.startsWith("hemat") ? "hemat" : "ojek"),
+        base: value.base ?? null
+      }));
+    }
+
+    function formatTariffValue(value) {
+      return value === null || value === undefined || value === "" ? "Belum diatur" : "Rp " + Number(value).toLocaleString("id-ID");
+    }
+
+    function renderServiceTariffList() {
+      const list = document.getElementById("service-tariff-list");
+      if (!list) return;
+      const entries = getServiceTariffEntries();
+      if (!entries.length) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--text-muted)">Belum ada tarif. Tekan Tambah Tarif untuk membuat tarif pertama.</p>`;
+        return;
+      }
+      const serviceLabels = { ojek:"Pandawa OJEK", food:"Pandawa FOOD", kurir:"Pandawa KURIR", hemat:"Pandawa HEMAT" };
+      list.innerHTML = entries.map((item, index) => `
+        <section class="tariff-service-card">
+          <div class="tariff-service-head">
+            <span class="tariff-row-number">${index + 1}</span>
+            <div><h4>${escapeHtml(item.name)}</h4><small>${serviceLabels[item.service] || "Layanan Pandawa"} • Kode ${escapeHtml(item.key)}</small></div>
+            <div class="tariff-actions">
+              <button type="button" class="tariff-icon-btn" title="Edit ${escapeHtml(item.name)}" aria-label="Edit ${escapeHtml(item.name)}" onclick="editServiceTariff('${escapeHtml(item.key)}')">${getEditIconSvg()}</button>
+              <button type="button" class="tariff-icon-btn delete" title="Hapus ${escapeHtml(item.name)}" aria-label="Hapus ${escapeHtml(item.name)}" onclick="deleteServiceTariff('${escapeHtml(item.key)}')">${getTrashIconSvg()}</button>
+            </div>
+          </div>
+          <div class="tariff-fields tariff-price-only">
+            <div><label>Harga Tarif</label><strong style="display:block;margin-top:5px;color:#0f172a">${formatTariffValue(item.base)}</strong></div>
+          </div>
+        </section>`).join("");
+    }
+
+    function populateServiceTariffInputs() { renderServiceTariffList(); }
+
+    function populateNotifTariffOptions() {
+      const serviceEl = document.getElementById("adm-notif-service");
+      const tariffEl = document.getElementById("adm-notif-tariff");
+      const priceEl = document.getElementById("adm-notif-ongkir");
+      if (!serviceEl || !tariffEl || !priceEl) return;
+      const service = serviceEl.value;
+      const items = getServiceTariffEntries().filter(x => x.service === service && x.base !== null && Number.isFinite(Number(x.base)));
+      tariffEl.innerHTML = `<option value="">${items.length ? "Pilih harga layanan" : "Tarif belum diatur admin"}</option>` + items.map(x => `<option value="${escapeHtml(x.key)}">${escapeHtml(x.name)} – ${formatTariffValue(x.base)}</option>`).join("");
+      tariffEl.disabled = !items.length;
+      priceEl.value = "";
+      if (items.length === 1) { tariffEl.value = items[0].key; applySelectedNotifTariff(); }
+    }
+
+    function applySelectedNotifTariff() {
+      const tariffEl = document.getElementById("adm-notif-tariff");
+      const priceEl = document.getElementById("adm-notif-ongkir");
+      if (!tariffEl || !priceEl) return;
+      const item = getServiceTariffEntries().find(x => x.key === tariffEl.value);
+      priceEl.value = item && item.base !== null ? Number(item.base) : "";
+    }
+
+    function openServiceTariffEditor(item = null) {
+      if (!isPanelRole(currentUser) || isDemoUser(currentUser)) return;
+      const form = document.getElementById("service-tariff-editor");
+      if (!form) return;
+      form.hidden = false;
+      document.getElementById("tariff-editor-title").textContent = item ? "Edit tarif" : "Tambah tarif";
+      document.getElementById("tarif-edit-key").value = item?.key || "";
+      document.getElementById("tarif-service-category").value = item?.service || "ojek";
+      document.getElementById("tarif-service-name").value = item?.name || "";
+      document.getElementById("tarif-service-base").value = item?.base ?? "";
+      document.getElementById("tarif-service-name").focus();
+    }
+
+    function editServiceTariff(key) {
+      const item = getServiceTariffEntries().find(x => x.key === key);
+      if (item) openServiceTariffEditor(item);
+    }
+
+    function closeServiceTariffEditor() {
+      const form = document.getElementById("service-tariff-editor");
+      if (form) { form.reset(); form.hidden = true; }
+    }
+
+    async function persistServiceTariffs(tariffs, title = "Tarif Jasa Disimpan") {
+      await loadVersionConfigFromDB();
+      appVersionConfig = { ...appVersionConfig, key: DEFAULT_APP_META.key, serviceTariffs: tariffs };
+      await dbPut("appMeta", appVersionConfig);
+      await broadcastDbUpdate("service_tariffs_updated", { serviceTariffs: tariffs });
+      renderServiceTariffList();
+      showTrxFloatingPopup({ tipe: "masuk", title, nominalText: `${Object.keys(tariffs).length} tarif`, desc: "Konfigurasi tarif berhasil diperbarui." });
+      populateNotifTariffOptions();
+    }
+
+    async function saveServiceTariffItem(e) {
+      e.preventDefault();
+      if (!isPanelRole(currentUser) || isDemoUser(currentUser)) return;
+      const name = document.getElementById("tarif-service-name").value.trim();
+      const service = document.getElementById("tarif-service-category").value;
+      const baseRaw = document.getElementById("tarif-service-base").value.trim();
+      const base = baseRaw === "" ? null : Number(baseRaw);
+      if (!name || !["ojek","food","kurir","hemat"].includes(service) || (base !== null && (!Number.isFinite(base) || base < 0))) {
+        showTrxFloatingPopup({ tipe:"keluar", title:"Data tarif tidak valid", nominalText:"Periksa kembali", desc:"Nama tarif wajib diisi dan harga harus angka nol atau lebih." }); return;
+      }
+      const oldKey = document.getElementById("tarif-edit-key").value;
+      const key = oldKey || service + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + "-" + Date.now().toString(36);
+      const tariffs = { ...(appVersionConfig.serviceTariffs || {}) };
+      if (oldKey && oldKey !== key) delete tariffs[oldKey];
+      tariffs[key] = { name, service, base };
+      await persistServiceTariffs(tariffs, oldKey ? "Tarif Berhasil Diedit" : "Tarif Berhasil Ditambahkan");
+      closeServiceTariffEditor();
+    }
+
+    async function deleteServiceTariff(key) {
+      if (!isPanelRole(currentUser) || isDemoUser(currentUser)) return;
+      const item = getServiceTariffEntries().find(x => x.key === key);
+      if (!item || !window.confirm(`Hapus tarif ${item.name} ${formatTariffValue(item.base)}?`)) return;
+      const tariffs = { ...(appVersionConfig.serviceTariffs || {}) };
+      delete tariffs[key];
+      await persistServiceTariffs(tariffs, "Tarif Berhasil Dihapus");
+    }
+
+    async function handleSaveServiceTariffs(e) {
+      e.preventDefault();
+      renderServiceTariffList();
+    }
+
     function switchAdminTab(tabName) {
+      if (tabName === "radar") setTimeout(() => { initAdminDriverMap(); if(adminDriverMap) adminDriverMap.invalidateSize(); }, 180);
+      if (tabName === "tarif") populateServiceTariffInputs();
       document.querySelectorAll(".admin-tab").forEach((t) => {
         t.classList.toggle("active", t.dataset.tab === tabName);
       });
@@ -5722,7 +6202,7 @@
         t.classList.toggle("active", t.dataset.tab === tabName);
       });
 
-      ["home", "saldo", "transaksi", "driver", "radar", "versi", "pengaturan"].forEach((key) => {
+      ["home", "saldo", "transaksi", "driver", "radar", "tarif", "versi", "pengaturan"].forEach((key) => {
         document.getElementById(`tab-${key}`).classList.toggle("hidden", key !== tabName);
       });
 
@@ -5732,7 +6212,7 @@
       if (tabName === "versi") {
         populateVersionFormInputs(appVersionConfig);
         refreshAdminData();
-      } else if (tabName === "radar" || tabName === "saldo" || tabName === "transaksi" || tabName === "driver") {
+      } else if (tabName === "radar" || tabName === "tarif" || tabName === "saldo" || tabName === "transaksi" || tabName === "driver") {
         refreshAdminData();
       }
     }
@@ -5847,6 +6327,7 @@
       const users = await dbGetAll("users");
       const panelUsers = users.filter((u) => isPanelRole(u));
       const drivers = users.filter((u) => !isPanelRole(u));
+      renderAdminDriverMap(drivers);
       const transactions = await dbGetAll("transactions");
       const withdrawals = (await dbGetAll("withdrawals")).reverse();
       const notifications = (await dbGetAll("notifications")).reverse();
@@ -5932,7 +6413,7 @@
           sentNotifEl.innerHTML = notifications
             .slice(0, 15)
             .map((n) => {
-              const waHref = buildWhatsAppUrl(n.customerPhone, n.pesan);
+              const waHref = buildWhatsAppUrl(n.customerPhone, n);
               const st = n.orderStatus || "tersedia";
               const ongkir = Number(n.ongkir || 0);
               const estFee = Math.round((ongkir * feePercent) / 100);
@@ -5950,6 +6431,7 @@
                       </button>
                     </div>
                   </div>
+                  <p style="font-size:11.5px;color:#0369a1;margin:0 0 5px;font-weight:800;">${escapeHtml(n.serviceName || "Layanan Pandawa")} • ${escapeHtml(n.tariffName || "Tarif")}</p>
                   <p style="font-size:12.5px; color:#0c4a6e; margin-bottom:6px; white-space:pre-line;">${escapeHtml(n.pesan)}</p>
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; color:#0369a1;">
                     <span>
@@ -6765,6 +7247,7 @@
       await seedInitialData();
       await loadRadarZonesFromDB();
       await loadVersionConfigFromDB();
+      populateServiceTariffInputs();
       initRealtimeSync();
 
       const savedSessionId = sessionStorage.getItem("pandawa_session_id");
