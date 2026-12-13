@@ -1,10 +1,10 @@
 {
   "app": "Pandawa Delivery Jatibarang Indramayu - Aplikasi Driver",
   "schema": "pandawa_json_db_v1",
-  "updatedAt": 1797073485759,
+  "updatedAt": 1797149760182,
   "lastEvent": {
-    "type": "download_json_db",
-    "ts": 1797073485759
+    "type": "backup_db",
+    "ts": 1797149760182
   },
   "idMigrations": [
     {
@@ -27,23 +27,61 @@
     "key": "app_version_config",
     "copyright": "Copyright @ 2026 Pandawa Delivery",
     "version": "Versi 1.2",
-    "serviceFeePercent": 25,
-    "servicePricing": {
-      "FOOD": [
-        12000,
-        15000,
-        20000
-      ],
-      "OJEK": [
-        10000,
-        15000,
-        22000
-      ],
-      "KURIR": [
-        12000,
-        18000,
-        25000
-      ]
+    "serviceFeePercent": 20,
+    "serviceTariffs": {
+      "ojek": {
+        "name": "OJEK",
+        "service": "ojek",
+        "base": 5000,
+        "perKm": 0
+      },
+      "ojek-2": {
+        "name": "OJEK",
+        "service": "ojek",
+        "base": 5000,
+        "perKm": 0
+      },
+      "food": {
+        "name": "FOOD",
+        "service": "food",
+        "base": 5000,
+        "perKm": 0
+      },
+      "food-2": {
+        "name": "FOOD",
+        "service": "food",
+        "base": 5000,
+        "perKm": 0
+      },
+      "kurir": {
+        "name": "KURIR",
+        "service": "kurir",
+        "base": 5000,
+        "perKm": 0
+      },
+      "kurir-2": {
+        "name": "KURIR",
+        "service": "kurir",
+        "base": 5000,
+        "perKm": 0
+      },
+      "expres-1": {
+        "name": "EXPRES",
+        "service": "kurir",
+        "base": 50000,
+        "perKm": 0
+      },
+      "expres-2": {
+        "name": "EXPRES",
+        "service": "kurir",
+        "base": 100000,
+        "perKm": 0
+      },
+      "hemat": {
+        "name": "HEMAT",
+        "service": "hemat",
+        "base": 5000
+      }
     }
   },
   "radarZones": [
@@ -184,6 +222,14 @@
       "nominal": 5000,
       "keterangan": "Potongan Biaya Layanan Admin (25% dari Ongkir Rp 20.000) • WA 081234567890",
       "tanggal": "10/12/2026 18:14"
+    },
+    {
+      "trxId": "TRX-1797105427390-2",
+      "driverId": "123456",
+      "tipe": "keluar",
+      "nominal": 10000,
+      "keterangan": "Potongan Biaya Layanan Admin (20% dari Ongkir Rp 50.000) • WA 087717967663",
+      "tanggal": "13/12/2026 02:57"
     }
   ],
   "withdrawals": [],
